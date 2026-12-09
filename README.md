@@ -70,5 +70,49 @@ cd kaparthywiki
 1. 當 wiki/ 超過數百頁時，單靠 index.md 閱讀會吃較多 context，建議整合 [qmd](https://github.com/tobi/qmd) 做本地 BM25 + Vector 混合檢索 CLI。
 2. 可配置 Obsidian 外掛 Dataview，直接以 YAML Frontmatter 自動生成動態表格。
 
+## 進階
+* 日常維運
+```
+go run lint.go -dir ./raw
+```
+
+* 嚴格模式（適合放入 Git Pre-commit Hook 或 LLM Ingest 前置檢查）
+將所有 WARN（如檔名未對齊、摘要過長、引用的函釋已失效）也視為阻斷條件：
+
+```
+go run lint.go -dir ./raw -strict
+```
+
+* 編譯
+
+```
+go build -o bin/lint.exe lint.go
+go build -o bin/gen_index.exe gen_index.go
+go build -o bin/search.exe search.go
+```
+
+# 在 Antigravity IDE 中的 MCP 連線設定
+在 Antigravity IDE 的 MCP 設定檔（mcp_config.json）中加入以下設定（請將路徑替換為你實際的專案絕對路徑）：
+```
+{
+  "mcpServers": {
+    "karpathy-wiki-ngo": {
+      "command": "uv",
+      "args": [
+        "run",
+        "D:\\projects\\ngo-llm-wiki\\wiki_mcp.py"
+      ]
+    }
+  }
+}
+```
+
+## 問題排解
+* Windows 權限問題
+
+```
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
 ## 參考資料
 * [llm_wiki](https://github.com/nashsu/llm_wiki/tree/main)
